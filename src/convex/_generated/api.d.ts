@@ -77,6 +77,8 @@ import type * as model_syllabus from "../model/syllabus.js";
 import type * as model_time from "../model/time.js";
 import type * as model_tokens from "../model/tokens.js";
 import type * as model_validators from "../model/validators.js";
+import type * as stream_mutations from "../stream/mutations.js";
+import type * as stream_queries from "../stream/queries.js";
 import type * as office_files from "../office/files.js";
 import type * as organizations_invitations_queries from "../organizations/invitations/queries.js";
 import type * as organizations_members_mutations from "../organizations/members/mutations.js";
@@ -195,6 +197,8 @@ declare const fullApi: ApiFromModules<{
   "model/tokens": typeof model_tokens;
   "model/validators": typeof model_validators;
   "office/files": typeof office_files;
+  "stream/mutations": typeof stream_mutations;
+  "stream/queries": typeof stream_queries;
   "organizations/invitations/queries": typeof organizations_invitations_queries;
   "organizations/members/mutations": typeof organizations_members_mutations;
   "organizations/mutations": typeof organizations_mutations;

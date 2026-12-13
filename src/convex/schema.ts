@@ -120,6 +120,8 @@ const schema = defineSchema({
     startDate: v.optional(v.string()), // YYYY-MM-DD
     endDate: v.optional(v.string()),
     capacity: v.optional(v.number()),
+    /** Students may start posts in the stream (they can always comment); teachers decide */
+    studentsCanPost: v.optional(v.boolean()),
     inviteCode: v.string(),
     archived: v.boolean(),
   })
@@ -215,6 +217,29 @@ const schema = defineSchema({
     bodyMd: v.string(),
     createdBy: v.string(),
   }).index("by_institute", ["instituteId"]),
+
+  // ---------- Class stream (ADR-0019) ----------
+
+  streamPosts: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    authorId: v.string(),
+    kind: v.union(v.literal("post"), v.literal("material")),
+    bodyMd: v.string(),
+    links: v.array(v.object({ label: v.string(), url: v.string() })),
+    officeFileIds: v.array(v.id("officeFiles")),
+    pinned: v.boolean(),
+  }).index("by_batch", ["batchId"]),
+
+  streamComments: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    postId: v.id("streamPosts"),
+    authorId: v.string(),
+    bodyMd: v.string(),
+  })
+    .index("by_batch", ["batchId"])
+    .index("by_post", ["postId"]),
 
   // ---------- Office suite: documents, sheets, slides, notes, calendar (ADR-0017) ----------
 

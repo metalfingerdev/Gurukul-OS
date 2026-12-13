@@ -48,7 +48,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-032 | New palette: the notebook and the marker (ADR-0016) | T-031 | done (2026-12-13, branch `feat/notebook-and-marker`) |
 | T-033 | Office suite: doc, sheet, slides, note, calendar (ADR-0017) | T-032 | done (2026-12-13, branch `feat/office-suite`) |
 | T-034 | Classroom plan A: institute kind and class labels, optional exam, staff role change (ADR-0018) | T-033 | done except CSV import (T-114), offline consent (T-116), institute logo (2026-12-13, branch `feat/general-institutes`) |
-| T-035 | Classroom plan B: class stream and comments | T-034 | ready |
+| T-035 | Classroom plan B: class stream and comments (ADR-0019) | T-034 | done (2026-12-13, branch `feat/class-stream`) |
 | T-036 | Classroom plan C: assignments and gradebook | T-035 | ready |
 | T-037 | Classroom plan D: messaging and notifications (needs Q-8 lawyer review before real students) | T-035 | ready |
 | T-038 | Classroom plan E: live class meeting links on sessions | T-034 | ready |

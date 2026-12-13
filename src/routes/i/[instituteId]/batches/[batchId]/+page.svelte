@@ -12,6 +12,8 @@
   import BatchSchedule from "#lib/gurukul/batch/BatchSchedule.svelte";
   import BatchStaff from "#lib/gurukul/batch/BatchStaff.svelte";
   import BatchStudents from "#lib/gurukul/batch/BatchStudents.svelte";
+  import BatchStream from "#lib/gurukul/batch/BatchStream.svelte";
+  import Tabs from "#lib/ui/Tabs.svelte";
 
   const inst = useInstitute();
   const labels = useLabels();
@@ -19,6 +21,9 @@
   const batchId = $derived(page.params.batchId as Id<"batches">);
   const batch = useQuery(api.batches.queries.get, () => (inst.data ? { batchId } : "skip"));
   let error = $state("");
+  const TABS = ["stream", "classwork", "people", "schedule", "settings"];
+  const first = page.url.searchParams.get("tab") ?? "";
+  let tab = $state(TABS.includes(first) ? first : "stream");
   let editing = $state(false);
   let f = $state({ name: "", exam: "", subjects: "", startDate: "", endDate: "", capacity: "" });
   const startEdit = (b: NonNullable<typeof batch.data>) => {
@@ -74,51 +79,77 @@
         : ""}
       {#if b.archived}<Pill>Archived, read-only</Pill>{/if}
     </p>
-    {#if b.canAssist}
-      <div class="jump">
-        <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>
-          <b>Doubt inbox</b>
-          <span>Questions students asked, grouped</span>
-        </a>
-        <a href={resolve("/i/[instituteId]/batches/[batchId]/brief", { instituteId: inst.id, batchId })}>
-          <b>Next-class brief</b>
-          <span>What was covered and who fell behind</span>
-        </a>
-      </div>
-    {/if}
-    {#if b.canTeach && !b.archived}
-      {#if editing}
-        <form class="edit" onsubmit={saveEdit}>
-          <label>Name <input bind:value={f.name} required maxlength="100" /></label>
-          <label>Exam or programme (optional) <input bind:value={f.exam} maxlength="50" /></label>
-          <label>Subjects (comma separated) <input bind:value={f.subjects} /></label>
-          <label>Start date <input type="date" bind:value={f.startDate} /></label>
-          <label>End date <input type="date" bind:value={f.endDate} /></label>
-          <label>Seats <input type="number" min="1" bind:value={f.capacity} /></label>
-          <p>
-            <button type="submit">Save</button>
-            <button type="button" onclick={() => (editing = false)}>Cancel</button>
-          </p>
-        </form>
-      {:else}
-        <p><button onclick={() => startEdit(b)}>Edit details</button></p>
+    {#if error}<p role="alert">{error}</p>{/if}
+    <Tabs
+      label="Class sections"
+      bind:value={tab}
+      tabs={[
+        { id: "stream", label: "Stream" },
+        { id: "classwork", label: "Classwork" },
+        { id: "people", label: "People" },
+        { id: "schedule", label: "Schedule" },
+        ...(b.canTeach ? [{ id: "settings", label: "Settings" }] : []),
+      ]}
+    />
+
+    {#if tab === "stream"}
+      <BatchStream batch={b} />
+    {:else if tab === "classwork"}
+      {#if b.canAssist}
+        <div class="jump">
+          <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>
+            <b>Doubt inbox</b>
+            <span>Questions students asked, grouped</span>
+          </a>
+          <a href={resolve("/i/[instituteId]/batches/[batchId]/brief", { instituteId: inst.id, batchId })}>
+            <b>Next-class brief</b>
+            <span>What was covered and who fell behind</span>
+          </a>
+          <a href={resolve("/i/[instituteId]/homework", { instituteId: inst.id })}>
+            <b>Homework</b>
+            <span>Set and check homework</span>
+          </a>
+          <a href={resolve("/i/[instituteId]/tests", { instituteId: inst.id })}>
+            <b>Tests</b>
+            <span>Build, run and review tests</span>
+          </a>
+        </div>
+      {/if}
+      <BatchContent batch={b} />
+    {:else if tab === "people"}
+      <BatchStaff batch={b} />
+      {#if b.canAssist}<BatchStudents batch={b} />{/if}
+    {:else if tab === "schedule"}
+      <BatchSchedule batch={b} />
+    {:else if tab === "settings" && b.canTeach}
+      {#if !b.archived}
+        {#if editing}
+          <form class="edit" onsubmit={saveEdit}>
+            <label>Name <input bind:value={f.name} required maxlength="100" /></label>
+            <label>Exam or programme (optional) <input bind:value={f.exam} maxlength="50" /></label>
+            <label>Subjects (comma separated) <input bind:value={f.subjects} /></label>
+            <label>Start date <input type="date" bind:value={f.startDate} /></label>
+            <label>End date <input type="date" bind:value={f.endDate} /></label>
+            <label>Seats <input type="number" min="1" bind:value={f.capacity} /></label>
+            <p>
+              <button type="submit">Save</button>
+              <button type="button" onclick={() => (editing = false)}>Cancel</button>
+            </p>
+          </form>
+        {:else}
+          <p><button onclick={() => startEdit(b)}>Edit details</button></p>
+        {/if}
+      {/if}
+      {#if b.canManage}
+        <p>
+          <button onclick={() => run(() => client.mutation(api.batches.mutations.rotateCode, { batchId }))}>New join code</button>
+          <button onclick={() => run(() => client.mutation(api.batches.mutations.setArchived, { batchId, archived: !b.archived }))}>
+            {b.archived ? "Unarchive" : "Archive"}
+          </button>
+        </p>
+        {#if inst.data}<BatchFees batch={b} currency={inst.data.currency} />{/if}
       {/if}
     {/if}
-    {#if b.canManage}
-      <p>
-        <button onclick={() => run(() => client.mutation(api.batches.mutations.rotateCode, { batchId }))}>New join code</button>
-        <button onclick={() => run(() => client.mutation(api.batches.mutations.setArchived, { batchId, archived: !b.archived }))}>
-          {b.archived ? "Unarchive" : "Archive"}
-        </button>
-      </p>
-    {/if}
-    {#if error}<p role="alert">{error}</p>{/if}
-
-    <BatchStaff batch={b} />
-    {#if b.canAssist}<BatchStudents batch={b} />{/if}
-    <BatchSchedule batch={b} />
-    <BatchContent batch={b} />
-    {#if b.canManage && inst.data}<BatchFees batch={b} currency={inst.data.currency} />{/if}
   {/if}
 </section>
 
