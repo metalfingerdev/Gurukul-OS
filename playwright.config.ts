@@ -18,7 +18,11 @@ export default defineConfig({
 	reporter: [['list']],
 	use: {
 		baseURL: 'http://localhost:5173',
-		trace: 'retain-on-failure'
+		trace: 'retain-on-failure',
+		// On NixOS the downloaded Chromium can't start; point this at a system one (docs/dev/09-testing.md)
+		...(process.env.E2E_CHROMIUM_PATH
+			? { launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH, args: ['--no-sandbox'] } }
+			: {})
 	},
 	webServer: {
 		command: 'pnpm dev --port 5173 --strictPort',

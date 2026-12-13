@@ -151,7 +151,7 @@
     <div class="page">
       {@render children()}
     </div>
-    <nav class="tabbar" aria-label="Quick links">
+    <nav class="tabbar" data-designed aria-label="Quick links">
       {#each quick as link (link.href)}
         <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
           {link.label}{#if link.badge}<span class="badge">{link.badge}</span>{/if}

@@ -48,6 +48,7 @@
   section.cards {
     @apply flex flex-col gap-2;
 
+    h2 { @apply font-display text-xl font-semibold; }
     ul { @apply grid gap-3 sm:grid-cols-2 xl:grid-cols-3; }
     a { @apply flex h-full items-center gap-3 rounded-xl border border-border-muted bg-foreground p-4 transition-colors hover:border-primary; }
     .text { @apply flex min-w-0 flex-col; b { @apply truncate text-primary; } small { @apply truncate text-text-muted; } }

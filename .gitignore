@@ -48,3 +48,4 @@ Thumbs.db
 
 # Local agent state (keep shared memory in context/, not here)
 .claude/settings.local.json
+/tests/e2e/shots

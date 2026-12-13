@@ -7,7 +7,7 @@
   }: { tabs: { id: string; label: string }[]; value: string; label?: string } = $props();
 </script>
 
-<div class="ui-tabs" role="tablist" aria-label={label}>
+<div class="class-tabs" data-designed role="tablist" aria-label={label}>
   {#each tabs as t (t.id)}
     <button type="button" role="tab" aria-selected={value === t.id} class:on={value === t.id} onclick={() => (value = t.id)}>
       {t.label}
@@ -18,7 +18,7 @@
 <style lang="postcss">
   @reference 'src/app.css';
 
-  .ui-tabs {
+  .class-tabs {
     @apply flex gap-1 overflow-x-auto border-b border-border-muted;
 
     button {

@@ -176,8 +176,8 @@
       header { @apply flex flex-wrap items-center gap-2; small { @apply text-text-muted; } }
       h3 { @apply text-lg font-semibold; }
       ul.attach { @apply flex flex-col gap-1; li { @apply rounded-lg bg-midground px-3 py-2; small { @apply ml-2 text-text-muted; } } }
-      .tools { @apply flex gap-3 text-sm; button { @apply text-text-muted underline-offset-2 hover:underline; } }
-      ul.comments { @apply flex flex-col gap-2 border-t border-border-muted pt-2; li { @apply flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]; span { @apply basis-full; } small { @apply text-text-muted; } button { @apply ml-auto text-text-muted; } } }
+      .tools { @apply flex gap-3 text-sm; button { @apply min-h-0 border-0 bg-transparent p-0 text-text-muted underline-offset-2 shadow-none hover:underline; } }
+      ul.comments { @apply flex flex-col gap-2 border-t border-border-muted pt-2; li { @apply flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]; span { @apply basis-full; } small { @apply text-text-muted; } button { @apply ml-auto min-h-0 border-0 bg-transparent p-0 text-text-muted shadow-none; } } }
       form.reply { @apply flex gap-2; input { @apply min-w-0 flex-1; } }
     }
     p.empty { @apply rounded-xl border border-dashed border-border-muted p-6 text-center text-text-muted; }

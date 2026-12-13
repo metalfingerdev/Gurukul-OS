@@ -38,6 +38,7 @@
 
   section.todo {
     @apply flex flex-col gap-2;
+    h2 { @apply font-display text-xl font-semibold; }
     ul { @apply flex flex-col gap-2; }
     li { @apply flex items-center gap-2 rounded-xl border border-border-muted bg-foreground px-4 py-3; a { @apply mr-auto flex flex-col; b { @apply text-primary; } small { @apply text-text-muted; } } }
   }

@@ -4,12 +4,12 @@
   const hue = $derived([...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7));
 </script>
 
-<span class="ui-avatar {size}" style:--h={hue} aria-hidden="true">{(name.trim()[0] ?? "?").toUpperCase()}</span>
+<span class="gk-avatar {size}" style:--h={hue} aria-hidden="true">{(name.trim()[0] ?? "?").toUpperCase()}</span>
 
 <style lang="postcss">
   @reference 'src/app.css';
 
-  .ui-avatar {
+  .gk-avatar {
     @apply inline-flex shrink-0 items-center justify-center rounded-full font-display font-bold;
     background: oklch(0.88 0.06 var(--h));
     color: oklch(0.3 0.08 var(--h));

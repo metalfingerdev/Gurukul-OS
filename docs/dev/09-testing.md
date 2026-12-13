@@ -54,3 +54,12 @@ The `setup` project signs each account in once with phone OTP. The code is read 
 `npx convex logs`, since the console channel prints it there. The session is kept in
 `tests/e2e/.auth/<role>.json` and reused while it is valid. Specs without the account they need are
 skipped and say why.
+
+## The classroom walk (`tests/e2e/classroom.spec.ts`)
+
+One teacher (desktop) and one student (phone) use a class end to end: create a school and a class, join by code, post and comment, assign, turn in, grade, gradebook, message, notification, Office document. It writes screenshots to `tests/e2e/shots/` (gitignored) and fails on any console error.
+
+- It uses two fixed fake numbers (`+919000000111`, `+919000000222`) on the dev deployment's console OTP channel, and saves each person's session in `tests/e2e/.auth/` so reruns don't ask for a code. OTP sends are limited to 3 per 10 minutes per phone: if a run says "No OTP in the dev logs", wait a few minutes.
+- It creates a new institute on the dev deployment each run.
+- On NixOS the Chromium that Playwright downloads can't start. Get one with `nix-shell -p chromium --run 'which chromium'` and set `E2E_CHROMIUM_PATH` to that path before `npx playwright test tests/e2e/classroom.spec.ts --project=phone`.
+- Wait for each page to settle before acting (`go()` in the spec): clicking before hydration resets Svelte-bound fields.

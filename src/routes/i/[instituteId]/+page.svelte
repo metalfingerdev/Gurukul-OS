@@ -74,7 +74,7 @@
   {#if isStudent && attendance.data}
     {@const a = attendance.data}
     <div class="attendance">
-      <span class="figure">{a.percent === null ? "No classes yet" : `${a.percent}%`}</span>
+      <span class="figure">{a.percent === null ? "No sessions yet" : `${a.percent}%`}</span>
       <span class="label">Your attendance</span>
       <span class="split">{a.present} present, {a.late} late, {a.absent} absent</span>
     </div>
@@ -87,7 +87,7 @@
     {:else if today.error}
       <p class="problem-box" role="alert">{errorMessage(today.error)}</p>
     {:else if !today.data?.length}
-      <p class="empty">No classes in the next two days.</p>
+      <p class="empty">No sessions in the next two days.</p>
     {:else}
       <ol class="classes">
         {#each today.data as s (s._id)}

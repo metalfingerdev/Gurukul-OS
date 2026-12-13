@@ -207,7 +207,7 @@
       @apply grid gap-3 sm:grid-cols-2;
 
       a {
-        @apply flex flex-col gap-0.5 rounded-xl border border-border-muted bg-foreground px-4 py-3.5 transition-colors hover:border-primary;
+        @apply flex flex-col gap-0.5 rounded-xl no-underline border border-border-muted bg-foreground px-4 py-3.5 transition-colors hover:border-primary;
 
         b {
           @apply font-semibold text-primary;

@@ -94,6 +94,6 @@
   .work {
     @apply flex max-w-2xl flex-col gap-3;
     form.new { @apply flex flex-col gap-2 rounded-xl border border-border-muted bg-foreground p-4; label.inline { @apply flex items-center gap-2; } }
-    ul.rows { @apply flex flex-col gap-2; li { @apply flex flex-wrap items-center gap-2 rounded-xl border border-border-muted bg-foreground px-4 py-3; a { @apply mr-auto flex flex-col; b { @apply text-primary; } small { @apply text-text-muted; } } &.none { @apply text-text-muted; } } }
+    ul.rows { @apply flex flex-col gap-2; li { @apply flex flex-wrap items-center gap-2 rounded-xl border border-border-muted bg-foreground px-4 py-3; a { @apply mr-auto flex flex-col no-underline; b { @apply text-primary; } small { @apply text-text-muted; } } &.none { @apply text-text-muted; } } }
   }
 </style>
