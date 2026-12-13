@@ -218,6 +218,39 @@ const schema = defineSchema({
     createdBy: v.string(),
   }).index("by_institute", ["instituteId"]),
 
+  // ---------- Assignments and grades (ADR-0020) ----------
+
+  assignments: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    title: v.string(),
+    instructionsMd: v.string(),
+    /** Out of how many; 0 means ungraded (a task to turn in) */
+    points: v.number(),
+    dueAt: v.optional(v.number()),
+    allowLate: v.boolean(),
+    status: v.union(v.literal("draft"), v.literal("assigned")),
+    createdBy: v.string(),
+  }).index("by_batch", ["batchId"]),
+
+  assignmentSubmissions: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    assignmentId: v.id("assignments"),
+    studentUserId: v.string(),
+    answerMd: v.string(),
+    link: v.optional(v.string()),
+    submittedAt: v.number(),
+    isLate: v.boolean(),
+    status: v.union(v.literal("turned_in"), v.literal("returned")),
+    grade: v.optional(v.number()),
+    feedbackMd: v.optional(v.string()),
+    returnedAt: v.optional(v.number()),
+    gradedBy: v.optional(v.string()),
+  })
+    .index("by_assignment", ["assignmentId", "studentUserId"])
+    .index("by_student_batch", ["batchId", "studentUserId"]),
+
   // ---------- Class stream (ADR-0019) ----------
 
   streamPosts: defineTable({

@@ -52,6 +52,7 @@
         links: [
           { label: "Tests", href: resolve("/i/[instituteId]/tests", p) },
           { label: "Homework", href: resolve("/i/[instituteId]/homework", p) },
+          ...(hasRole(i, "student") ? [{ label: "To-do", href: resolve("/i/[instituteId]/todo", p) }] : []),
           ...(hasRole(i, "student") ? [{ label: "My doubts", href: resolve("/i/[instituteId]/doubts", p) }] : []),
           ...(learner ? [{ label: "Progress", href: resolve("/i/[instituteId]/progress", p) }] : []),
           ...(staff && i.kind === "coaching" ? [{ label: "Syllabus", href: resolve("/i/[instituteId]/topics", p) }] : []),

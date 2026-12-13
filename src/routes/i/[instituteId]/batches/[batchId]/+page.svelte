@@ -7,6 +7,8 @@
   import { errorMessage } from "#lib/gurukul/errors.js";
   import Pill from "#lib/ui/Pill.svelte";
   import { useInstitute, useLabels } from "#lib/gurukul/institute.svelte.js";
+  import BatchAssignments from "#lib/gurukul/batch/BatchAssignments.svelte";
+  import BatchGrades from "#lib/gurukul/batch/BatchGrades.svelte";
   import BatchContent from "#lib/gurukul/batch/BatchContent.svelte";
   import BatchFees from "#lib/gurukul/batch/BatchFees.svelte";
   import BatchSchedule from "#lib/gurukul/batch/BatchSchedule.svelte";
@@ -21,7 +23,7 @@
   const batchId = $derived(page.params.batchId as Id<"batches">);
   const batch = useQuery(api.batches.queries.get, () => (inst.data ? { batchId } : "skip"));
   let error = $state("");
-  const TABS = ["stream", "classwork", "people", "schedule", "settings"];
+  const TABS = ["stream", "classwork", "grades", "people", "schedule", "settings"];
   const first = page.url.searchParams.get("tab") ?? "";
   let tab = $state(TABS.includes(first) ? first : "stream");
   let editing = $state(false);
@@ -86,6 +88,7 @@
       tabs={[
         { id: "stream", label: "Stream" },
         { id: "classwork", label: "Classwork" },
+        ...(b.canAssist ? [{ id: "grades", label: "Grades" }] : []),
         { id: "people", label: "People" },
         { id: "schedule", label: "Schedule" },
         ...(b.canTeach ? [{ id: "settings", label: "Settings" }] : []),
@@ -95,6 +98,7 @@
     {#if tab === "stream"}
       <BatchStream batch={b} />
     {:else if tab === "classwork"}
+      <BatchAssignments batch={b} />
       {#if b.canAssist}
         <div class="jump">
           <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>
@@ -116,6 +120,8 @@
         </div>
       {/if}
       <BatchContent batch={b} />
+    {:else if tab === "grades" && b.canAssist}
+      <BatchGrades batch={b} />
     {:else if tab === "people"}
       <BatchStaff batch={b} />
       {#if b.canAssist}<BatchStudents batch={b} />{/if}
