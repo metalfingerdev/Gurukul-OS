@@ -5,6 +5,7 @@
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import { dateTime } from "#lib/gurukul/format.js";
   import Pill from "#lib/ui/Pill.svelte";
   import { useInstitute, useLabels } from "#lib/gurukul/institute.svelte.js";
   import BatchAssignments from "#lib/gurukul/batch/BatchAssignments.svelte";
@@ -23,6 +24,8 @@
   const batchId = $derived(page.params.batchId as Id<"batches">);
   const batch = useQuery(api.batches.queries.get, () => (inst.data ? { batchId } : "skip"));
   let error = $state("");
+  const now = Math.floor(Date.now() / 60000) * 60000;
+  const live = useQuery(api.schedule.queries.live, () => (inst.data ? { batchId, now } : "skip"));
   const TABS = ["stream", "classwork", "grades", "people", "schedule", "settings"];
   const first = page.url.searchParams.get("tab") ?? "";
   let tab = $state(TABS.includes(first) ? first : "stream");
@@ -81,6 +84,20 @@
         : ""}
       {#if b.archived}<Pill>Archived, read-only</Pill>{/if}
     </p>
+    {#if live.data}
+      {@const l = live.data}
+      <div class="live">
+        <span>
+          <b>{l.underway ? "Live now" : "Next class"}: {l.subject}</b>
+          <small>{dateTime(l.startsAt, inst.data!.timezone)}, {l.durationMin} min</small>
+        </span>
+        {#if l.join}
+          <a class="join" href={l.join} target="_blank" rel="noopener noreferrer">Join class</a>
+        {:else if l.mode === "online"}
+          <small>Join opens 10 minutes before</small>
+        {/if}
+      </div>
+    {/if}
     {#if error}<p role="alert">{error}</p>{/if}
     <Tabs
       label="Class sections"
@@ -165,6 +182,20 @@
   section.batch {
     @apply flex flex-col gap-4;
 
+    div.live {
+      @apply flex flex-wrap items-center justify-between gap-3 rounded-xl border border-secondary bg-secondary-tint px-4 py-3;
+
+      span {
+        @apply flex flex-col;
+
+        small {
+          @apply text-text-muted;
+        }
+      }
+      a.join {
+        @apply rounded-lg bg-primary px-4 py-2 font-semibold text-chalk;
+      }
+    }
     form.edit {
       @apply flex max-w-md flex-col gap-2;
     }

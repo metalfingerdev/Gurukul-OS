@@ -16,12 +16,17 @@ const slot = {
   location: v.string(),
 };
 
-const checkSlot = (args: { startTime: string; durationMin: number; subject: string; location: string }) => {
+const checkSlot = (args: { startTime: string; durationMin: number; subject: string; location: string; mode: "offline" | "online" }) => {
   if (!isTime(args.startTime)) throw new ConvexError("Time must be HH:MM");
   if (!Number.isInteger(args.durationMin) || args.durationMin < 10 || args.durationMin > 600) {
     throw new ConvexError("Duration must be 10 to 600 minutes");
   }
-  return { subject: text(args.subject, "Subject", 50), location: text(args.location, "Room or link", 300, 0) };
+  const location = text(args.location, "Room or link", 300, 0);
+  // An online class's "location" is opened as a link, so only https addresses are stored
+  if (args.mode === "online" && location && !/^https:\/\//i.test(location)) {
+    throw new ConvexError("The meeting link must start with https://");
+  }
+  return { subject: text(args.subject, "Subject", 50), location };
 };
 
 /** A weekly class (F-08). Sessions for the next 12 weeks are created at once. */

@@ -93,7 +93,7 @@
           <option value="online">Online</option>
         </select>
       </label>
-      <label>{form.mode === "online" ? "Meeting link" : "Room"} <input bind:value={form.location} /></label>
+      <label>{form.mode === "online" ? "Meeting link (https://…)" : "Room"} <input bind:value={form.location} /></label>
       <button type="submit">Add</button>
     </form>
   {/if}

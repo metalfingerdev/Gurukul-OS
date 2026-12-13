@@ -75,3 +75,32 @@ export const session = query({
     return { ...s, batchName: batch.name, canAssist, canTeach };
   },
 });
+
+/**
+ * The class to show a Join button for: an online session that starts within 10 minutes or is under
+ * way, otherwise the next session. `now` is passed in (rounded to the minute) so the query stays
+ * deterministic.
+ */
+export const live = query({
+  args: { batchId: v.id("batches"), now: v.number() },
+  handler: async (ctx, { batchId, now }) => {
+    await requireBatch(ctx, batchId, "read");
+    const upcoming = await ctx.db
+      .query("sessions")
+      .withIndex("by_batch_start", (q) => q.eq("batchId", batchId).gte("startsAt", now - 12 * 60 * 60 * 1000))
+      .take(40);
+    const open = upcoming.filter((s) => !s.cancelled && now < s.startsAt + s.durationMin * 60000);
+    const s = open[0];
+    if (!s) return null;
+    const joinable = s.mode === "online" && s.location.startsWith("https://") && now >= s.startsAt - 10 * 60000;
+    return {
+      sessionId: s._id,
+      subject: s.subject,
+      startsAt: s.startsAt,
+      durationMin: s.durationMin,
+      mode: s.mode,
+      underway: now >= s.startsAt,
+      join: joinable ? s.location : null,
+    };
+  },
+});

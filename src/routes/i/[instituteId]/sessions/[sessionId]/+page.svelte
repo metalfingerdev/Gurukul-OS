@@ -61,7 +61,7 @@
     <h1>{s.subject}: {s.batchName}</h1>
     <p class="when">
       {dateTime(s.startsAt, inst.data!.timezone)}, {s.durationMin} min.
-      {#if s.mode === "online"}<a href={s.location} target="_blank" rel="noopener noreferrer">Join online</a>{:else}{s.location}{/if}
+      {#if s.mode === "online" && s.location.startsWith("https://")}<a href={s.location} target="_blank" rel="noopener noreferrer">Join online</a>{:else if s.mode !== "online"}{s.location}{/if}
       {#if s.cancelled}<Pill tone="bad">Cancelled</Pill>{/if}
     </p>
     {#if s.canTeach}
