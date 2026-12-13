@@ -1,6 +1,6 @@
 # 0015. A visual identity of its own: the blackboard and the register
 
-- Status: accepted
+- Status: superseded by ADR-0016 (palette)
 - Date: 2026-12-09
 - Deciders: owner / claude
 

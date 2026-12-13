@@ -33,27 +33,27 @@
   --font-display: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The app's one palette (ADR-0015, "the blackboard and the register"). Change the values to
+/* The app's one palette (ADR-0016, "the notebook and the marker"). Change the values to
    rebrand; screens only ever use the names above (AGENTS.md). Light only: there is no dark mode. */
 :root {
   color-scheme: light;
 
   /* Layers: background is the darkest, foreground the lightest. Never reorder them. A cool,
      slightly green chalk-paper grey, so white sheets read as paper on it */
-  --background:   oklch(0.915 0.012 150);
-  --midground:    oklch(0.962 0.008 150);
-  --foreground:   oklch(1     0     0);
+  --background:   oklch(0.925 0.02  85);
+  --midground:    oklch(0.965 0.016 85);
+  --foreground:   oklch(0.995 0.004 85);
 
   /* Register ink */
-  --text:         oklch(0.25 0.022 200);
-  --text-muted:   oklch(0.48 0.02  180);
+  --text:         oklch(0.24 0.03  275);
+  --text-muted:   oklch(0.47 0.03  275);
 
-  --highlight:    oklch(1    0.01  150);
-  --border:       oklch(0.6  0.02  170);
-  --border-muted: oklch(0.86 0.012 160);
+  --highlight:    oklch(1    0.01  85);
+  --border:       oklch(0.6  0.03  275);
+  --border-muted: oklch(0.87 0.018 85);
 
-  /* Primary is blackboard green, for actions; secondary is marigold, for the one thing to notice */
-  --primary:      oklch(0.42 0.075 168);
+  /* Primary is deep indigo ink, for actions; secondary is marigold, for the one thing to notice */
+  --primary:      oklch(0.4  0.14  272);
   --secondary:    oklch(0.8  0.15  72);
   --on-secondary: oklch(0.26 0.05  60);
 
@@ -61,13 +61,13 @@
   --danger:       oklch(0.52 0.18  28);
   --warning:      oklch(0.56 0.12  70);
   --success:      oklch(0.5  0.12  152);
-  --info:         oklch(0.48 0.14  258);
+  --info:         oklch(0.52 0.13  230);
 
   /* The board: the deepest surface in the app. Chalk is the text written on it */
-  --board:        oklch(0.3  0.04  172);
-  --board-raised: oklch(0.36 0.045 172);
-  --chalk:        oklch(0.97 0.01  110);
-  --chalk-muted:  oklch(0.8  0.025 160);
+  --board:        oklch(0.29 0.09  275);
+  --board-raised: oklch(0.36 0.1   275);
+  --chalk:        oklch(0.975 0.012 90);
+  --chalk-muted:  oklch(0.82 0.04  280);
 
   /* Solid washes of a colour on the lightest layer, for alerts, toasts and highlights. Never a
      see-through colour: those let the page show through a toast */

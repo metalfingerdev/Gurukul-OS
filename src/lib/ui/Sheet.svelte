@@ -40,7 +40,7 @@
 
   /* Bits renders these elements itself, so they are styled with :global */
   :global(.ui-sheet-overlay) {
-    @apply fixed inset-0 z-40 bg-[oklch(0.2_0.035_172/0.55)];
+    @apply fixed inset-0 z-40 bg-[oklch(0.2_0.06_275/0.55)];
   }
   :global(.ui-sheet) {
     --fill: var(--color-midground);
