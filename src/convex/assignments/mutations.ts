@@ -2,7 +2,9 @@ import { ConvexError, v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { text } from "../model/access";
 import { enrollmentsOf, requireBatch } from "../model/batches";
+import { notify } from "../model/messaging";
 import { checkUrl } from "../model/stream";
+import { rosterOf } from "./queries";
 
 const fields = {
   title: v.string(),
@@ -58,6 +60,14 @@ const announce = async (
     officeFileIds: [],
     pinned: false,
   });
+  for (const studentId of await rosterOf(ctx, batchId)) {
+    await notify(ctx, {
+      instituteId,
+      userId: studentId,
+      title: `New assignment: ${title.trim().slice(0, 150)}`,
+      link: `/i/${instituteId}/batches/${batchId}?tab=classwork`,
+    });
+  }
 };
 
 export const update = mutation({
@@ -152,6 +162,12 @@ export const grade = mutation({
       status: "returned",
       returnedAt: Date.now(),
       gradedBy: userId,
+    });
+    await notify(ctx, {
+      instituteId: s.instituteId,
+      userId: s.studentUserId,
+      title: `Returned: ${a.title.slice(0, 150)}`,
+      link: `/i/${s.instituteId}/batches/${s.batchId}/assignments/${a._id}`,
     });
   },
 });

@@ -15,6 +15,9 @@
   const institute = useQuery(api.institutes.queries.get, () =>
     auth.isAuthenticated ? { instituteId } : "skip",
   );
+  const notes = useQuery(api.notifications.queries.list, () =>
+    institute.data ? { instituteId } : "skip",
+  );
   setInstitute({
     get id() {
       return instituteId;
@@ -45,6 +48,8 @@
           { label: "Timetable", href: resolve("/i/[instituteId]/sessions", p) },
           { label: i.labels.many, href: resolve("/i/[instituteId]/batches", p) },
           { label: "Announcements", href: resolve("/i/[instituteId]/announcements", p) },
+          { label: "Messages", href: resolve("/i/[instituteId]/messages", p) },
+          { label: notes.data?.unread ? `Notifications (${notes.data.unread})` : "Notifications", href: resolve("/i/[instituteId]/notifications", p) },
         ],
       },
       {

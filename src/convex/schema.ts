@@ -218,6 +218,46 @@ const schema = defineSchema({
     createdBy: v.string(),
   }).index("by_institute", ["instituteId"]),
 
+  // ---------- Messages and notifications (ADR-0021) ----------
+
+  /** A one-to-one conversation. `pairKey` is the two user ids sorted, so a pair has one thread. */
+  threads: defineTable({
+    instituteId: v.id("institutes"),
+    pairKey: v.string(),
+    lastMessageAt: v.number(),
+  }).index("by_pair", ["instituteId", "pairKey"]),
+
+  threadMembers: defineTable({
+    instituteId: v.id("institutes"),
+    threadId: v.id("threads"),
+    userId: v.string(),
+    lastReadAt: v.number(),
+  })
+    .index("by_user", ["instituteId", "userId"])
+    .index("by_thread", ["threadId"]),
+
+  messages: defineTable({
+    instituteId: v.id("institutes"),
+    threadId: v.id("threads"),
+    authorId: v.string(),
+    bodyMd: v.string(),
+  }).index("by_thread", ["threadId"]),
+
+  messageReports: defineTable({
+    instituteId: v.id("institutes"),
+    messageId: v.id("messages"),
+    reporterId: v.string(),
+    reason: v.string(),
+  }).index("by_institute", ["instituteId"]),
+
+  notifications: defineTable({
+    instituteId: v.id("institutes"),
+    userId: v.string(),
+    title: v.string(),
+    link: v.string(),
+    read: v.boolean(),
+  }).index("by_user", ["instituteId", "userId"]),
+
   // ---------- Assignments and grades (ADR-0020) ----------
 
   assignments: defineTable({
