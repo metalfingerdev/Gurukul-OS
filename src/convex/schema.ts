@@ -211,6 +211,22 @@ const schema = defineSchema({
     createdBy: v.string(),
   }).index("by_institute", ["instituteId"]),
 
+  // ---------- Office suite: documents, sheets, slides, notes, calendar (ADR-0017) ----------
+
+  /** One file of any kind. `content` is text (doc HTML, note text) or JSON (sheet, slides, calendar). */
+  officeFiles: defineTable({
+    instituteId: v.id("institutes"),
+    ownerId: v.string(),
+    kind: v.union(v.literal("doc"), v.literal("sheet"), v.literal("slides"), v.literal("note"), v.literal("calendar")),
+    title: v.string(),
+    content: v.string(),
+    /** Readable (not editable) by every member who can use the suite */
+    shared: v.boolean(),
+    updatedAt: v.number(),
+  })
+    .index("by_institute_owner", ["instituteId", "ownerId"])
+    .index("by_institute_shared", ["instituteId", "shared"]),
+
   // ---------- Consent and guardians (F-06, ADR-0011) ----------
 
   /** One row per decision. A later row for the same subject and purpose replaces it. */

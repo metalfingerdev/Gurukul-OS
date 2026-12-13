@@ -62,6 +62,9 @@
             : []),
         ],
       },
+      ...(hasRole(i, "owner", "admin", "educator", "assistant", "student")
+        ? [{ label: "Office", links: [{ label: "Documents and more", href: resolve("/i/[instituteId]/office", p) }] }]
+        : []),
       { label: "Money", links: [{ label: "Fees", href: resolve("/i/[instituteId]/fees", p) }] },
     ];
     if (manager) {
