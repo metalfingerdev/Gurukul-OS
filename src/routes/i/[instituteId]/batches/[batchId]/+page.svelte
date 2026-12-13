@@ -18,6 +18,34 @@
   const batchId = $derived(page.params.batchId as Id<"batches">);
   const batch = useQuery(api.batches.queries.get, () => (inst.data ? { batchId } : "skip"));
   let error = $state("");
+  let editing = $state(false);
+  let f = $state({ name: "", exam: "", subjects: "", startDate: "", endDate: "", capacity: "" });
+  const startEdit = (b: NonNullable<typeof batch.data>) => {
+    f = {
+      name: b.name,
+      exam: b.exam,
+      subjects: b.subjects.join(", "),
+      startDate: b.startDate ?? "",
+      endDate: b.endDate ?? "",
+      capacity: b.capacity ? String(b.capacity) : "",
+    };
+    editing = true;
+  };
+  const saveEdit = (e: SubmitEvent) => {
+    e.preventDefault();
+    return run(async () => {
+      await client.mutation(api.batches.mutations.update, {
+        batchId,
+        name: f.name,
+        exam: f.exam,
+        subjects: f.subjects.split(","),
+        startDate: f.startDate || undefined,
+        endDate: f.endDate || undefined,
+        capacity: f.capacity ? Number(f.capacity) : undefined,
+      });
+      editing = false;
+    });
+  };
 
   const run = async (fn: () => Promise<unknown>) => {
     error = "";
@@ -57,6 +85,24 @@
         </a>
       </div>
     {/if}
+    {#if b.canTeach && !b.archived}
+      {#if editing}
+        <form class="edit" onsubmit={saveEdit}>
+          <label>Name <input bind:value={f.name} required maxlength="100" /></label>
+          <label>Exam <input bind:value={f.exam} required maxlength="50" /></label>
+          <label>Subjects (comma separated) <input bind:value={f.subjects} /></label>
+          <label>Start date <input type="date" bind:value={f.startDate} /></label>
+          <label>End date <input type="date" bind:value={f.endDate} /></label>
+          <label>Seats <input type="number" min="1" bind:value={f.capacity} /></label>
+          <p>
+            <button type="submit">Save</button>
+            <button type="button" onclick={() => (editing = false)}>Cancel</button>
+          </p>
+        </form>
+      {:else}
+        <p><button onclick={() => startEdit(b)}>Edit details</button></p>
+      {/if}
+    {/if}
     {#if b.canManage}
       <p>
         <button onclick={() => run(() => client.mutation(api.batches.mutations.rotateCode, { batchId }))}>New join code</button>
@@ -81,6 +127,9 @@
   section.batch {
     @apply flex flex-col gap-4;
 
+    form.edit {
+      @apply flex max-w-md flex-col gap-2;
+    }
     p.facts {
       @apply flex flex-wrap items-center gap-2 text-text-muted;
     }

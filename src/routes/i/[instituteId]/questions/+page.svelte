@@ -28,6 +28,32 @@
   const subjects = useQuery(api.topics.queries.subjects, {});
   const topics = useQuery(api.topics.queries.list, () => (inst.data ? { instituteId: inst.id, exam: "JEE", subject } : "skip"));
   let message = $state("");
+  let editingId = $state<Id<"questions"> | null>(null);
+
+  const reset = () => {
+    editingId = null;
+    stemMd = solutionMd = rubric = value = "";
+    tolerance = "0";
+    optionTexts = ["", "", "", ""];
+    right = [];
+  };
+  type Row = NonNullable<typeof list.data>[number];
+  const edit = (q: Row) => {
+    editingId = q._id;
+    type = q.type;
+    stemMd = q.stemMd;
+    solutionMd = q.solutionMd ?? "";
+    difficulty = q.difficulty;
+    topicId = q.topicId ?? "";
+    optionTexts = ids.slice(0, 4).map((id) => q.options?.find((o) => o.id === id)?.text ?? "");
+    const a = q.answer;
+    right = [...(a.optionIds ?? [])];
+    rubric = a.rubric ?? "";
+    value = a.value === undefined ? "" : String(a.value);
+    tolerance = String(a.tolerance ?? 0);
+    message = "";
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  };
 
   const isMcq = $derived(type === "mcq_single" || type === "mcq_multi");
   const ids = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -37,8 +63,7 @@
     message = "";
     const options = isMcq ? optionTexts.map((t, i) => ({ id: ids[i], text: t })).filter((o) => o.text.trim()) : undefined;
     try {
-      const res = await client.mutation(api.questions.mutations.create, {
-        instituteId: inst.id,
+      const body = {
         type,
         stemMd,
         options,
@@ -50,11 +75,15 @@
         solutionMd,
         difficulty,
         topicId: topicId || undefined,
-      });
-      message = res.duplicateOf ? "Saved. Another question has the same wording." : "Saved as a draft";
-      stemMd = solutionMd = rubric = value = "";
-      optionTexts = ["", "", "", ""];
-      right = [];
+      };
+      if (editingId) {
+        await client.mutation(api.questions.mutations.update, { instituteId: inst.id, questionId: editingId, ...body });
+        message = "Changes saved";
+      } else {
+        const res = await client.mutation(api.questions.mutations.create, { instituteId: inst.id, ...body });
+        message = res.duplicateOf ? "Saved. Another question has the same wording." : "Saved as a draft";
+      }
+      reset();
     } catch (err) {
       message = errorMessage(err);
     }
@@ -97,6 +126,7 @@
       <li>
         [{q.type}] <MathText text={q.stemMd} />
         {#if q.status === "draft"}
+          <button onclick={() => edit(q)}>Edit</button>
           <button onclick={() => run(() => client.mutation(api.questions.mutations.approve, { instituteId: inst.id, questionId: q._id as Id<"questions"> }))}>Approve</button>
         {/if}
         <button onclick={() => run(() => client.mutation(api.questions.mutations.remove, { instituteId: inst.id, questionId: q._id as Id<"questions"> }))}>Delete</button>
@@ -106,7 +136,7 @@
     {/each}
   </ul>
 
-  <h2>New question</h2>
+  <h2>{editingId ? "Edit draft" : "New question"}</h2>
   <p><small>Maths: write LaTeX between dollar signs, like $x^2$.</small></p>
   <form onsubmit={save}>
     <label>
@@ -154,7 +184,8 @@
         {#each topics.data ?? [] as t (t._id)}<option value={t._id}>{t.parentId ? "— " : ""}{t.name}</option>{/each}
       </select>
     </label>
-    <button type="submit">Save draft</button>
+    <button type="submit">{editingId ? "Save changes" : "Save draft"}</button>
+    {#if editingId}<button type="button" onclick={reset}>Cancel</button>{/if}
   </form>
 
   <h2>Import from CSV</h2>
