@@ -52,7 +52,12 @@ export const exportMine = query({
       const invoices = await ctx.db.query("invoices").withIndex("by_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", id)).take(500);
       const guardianOf = await ctx.db.query("guardianships").withIndex("by_institute_parent", (q) => q.eq("instituteId", instituteId).eq("parentUserId", id)).take(20);
       const guardians = await ctx.db.query("guardianships").withIndex("by_institute_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", id)).take(20);
-      perInstitute.push({ instituteId, enrollments, attendance, invoices, guardianOf, guardians });
+      const streamPosts = await ctx.db.query("streamPosts").withIndex("by_author", (q) => q.eq("instituteId", instituteId).eq("authorId", id)).take(500);
+      const streamComments = await ctx.db.query("streamComments").withIndex("by_author", (q) => q.eq("instituteId", instituteId).eq("authorId", id)).take(1000);
+      const assignmentSubmissions = await ctx.db.query("assignmentSubmissions").withIndex("by_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", id)).take(1000);
+      const messages = await ctx.db.query("messages").withIndex("by_author", (q) => q.eq("instituteId", instituteId).eq("authorId", id)).take(2000);
+      const officeFiles = await ctx.db.query("officeFiles").withIndex("by_institute_owner", (q) => q.eq("instituteId", instituteId).eq("ownerId", id)).take(500);
+      perInstitute.push({ instituteId, enrollments, attendance, invoices, guardianOf, guardians, streamPosts, streamComments, assignmentSubmissions, messages, officeFiles });
     }
     return {
       exportedFor: { name: user.name, email: user.email, phoneNumber: user.phoneNumber ?? null },

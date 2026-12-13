@@ -14,6 +14,10 @@ _Last updated: 2026-12-09 by claude (visual identity, ADR-0015, PR #6)_
 - Planning docs updated for the new stack: ADR-0012 (supersedes 0001, 0002, 0003, 0009), AGENTS.md, architecture, implementation, setup, prompts, subagents (`backend-engineer`, `web-engineer`, `qa-reviewer`).
 - `MIGRATION_TASKS.md`: SvelteKit 3 review items inherited from the template (T-019).
 
+## Classroom platform (2026-12-13, branches not merged or deployed)
+
+Built on branches stacked in this order: `feat/edit-batch-and-question` → `feat/notebook-and-marker` (ADR-0016 palette) → `feat/office-suite` (ADR-0017) → `feat/general-institutes` (ADR-0018 kind and class labels) → `feat/class-stream` (ADR-0019) → `feat/assignments-gradebook` (ADR-0020) → `feat/messaging` (ADR-0021) → `feat/live-class` (ADR-0022) → `feat/classroom-ui` → `feat/privacy-coverage`. Each is on GitHub; merge in that order. The new tables (`officeFiles`, `streamPosts`, `streamComments`, `assignments`, `assignmentSubmissions`, threads, messages, reports, notifications) are not pushed to any Convex deployment yet, and `_generated/api.d.ts` was edited by hand. Not looked at in a browser. Checked by `pnpm check`, Convex type-check, `pnpm test` and `pnpm build`.
+
 ## Visual design
 
 Done (ADR-0015, PR #6, supersedes ADR-0014): "the blackboard and the register". Board-green app bar, institute menu, landing hero, sign-in panel and test bar; white sheets on chalk-paper grey elsewhere; marigold for the one thing to notice; Anek Latin headings (self-hosted, 45 KB), system font for body text; new brand mark. Plain HTML inside `main` is styled by `src/app.css` (`@scope (main) to ([data-designed])`), so every page has the look. T-026 to T-031 are done. Not yet deployed to staging.

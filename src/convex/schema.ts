@@ -241,14 +241,18 @@ const schema = defineSchema({
     threadId: v.id("threads"),
     authorId: v.string(),
     bodyMd: v.string(),
-  }).index("by_thread", ["threadId"]),
+  })
+    .index("by_thread", ["threadId"])
+    .index("by_author", ["instituteId", "authorId"]),
 
   messageReports: defineTable({
     instituteId: v.id("institutes"),
     messageId: v.id("messages"),
     reporterId: v.string(),
     reason: v.string(),
-  }).index("by_institute", ["instituteId"]),
+  })
+    .index("by_institute", ["instituteId"])
+    .index("by_reporter", ["instituteId", "reporterId"]),
 
   notifications: defineTable({
     instituteId: v.id("institutes"),
@@ -289,7 +293,8 @@ const schema = defineSchema({
     gradedBy: v.optional(v.string()),
   })
     .index("by_assignment", ["assignmentId", "studentUserId"])
-    .index("by_student_batch", ["batchId", "studentUserId"]),
+    .index("by_student_batch", ["batchId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
 
   // ---------- Class stream (ADR-0019) ----------
 
@@ -302,7 +307,9 @@ const schema = defineSchema({
     links: v.array(v.object({ label: v.string(), url: v.string() })),
     officeFileIds: v.array(v.id("officeFiles")),
     pinned: v.boolean(),
-  }).index("by_batch", ["batchId"]),
+  })
+    .index("by_batch", ["batchId"])
+    .index("by_author", ["instituteId", "authorId"]),
 
   streamComments: defineTable({
     instituteId: v.id("institutes"),
@@ -312,7 +319,8 @@ const schema = defineSchema({
     bodyMd: v.string(),
   })
     .index("by_batch", ["batchId"])
-    .index("by_post", ["postId"]),
+    .index("by_post", ["postId"])
+    .index("by_author", ["instituteId", "authorId"]),
 
   // ---------- Office suite: documents, sheets, slides, notes, calendar (ADR-0017) ----------
 

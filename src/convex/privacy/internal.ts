@@ -34,6 +34,21 @@ export const eraseRecords = internalMutation({
       for (const x of await ctx.db.query("attemptAnswers").withIndex("by_attempt", (q) => q.eq("attemptId", a._id)).take(300)) await ctx.db.delete("attemptAnswers", x._id);
       await ctx.db.delete("attempts", a._id);
     }
+    for (const c of take(await ctx.db.query("streamComments").withIndex("by_author", (q) => q.eq("instituteId", instituteId).eq("authorId", userId)).take(BATCH))) await ctx.db.delete("streamComments", c._id);
+    for (const p of take(await ctx.db.query("streamPosts").withIndex("by_author", (q) => q.eq("instituteId", instituteId).eq("authorId", userId)).take(BATCH))) {
+      for (const c of await ctx.db.query("streamComments").withIndex("by_post", (q) => q.eq("postId", p._id)).take(500)) await ctx.db.delete("streamComments", c._id);
+      await ctx.db.delete("streamPosts", p._id);
+    }
+    for (const s of take(await ctx.db.query("assignmentSubmissions").withIndex("by_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", userId)).take(BATCH))) await ctx.db.delete("assignmentSubmissions", s._id);
+    // A conversation is deleted for both people: what is left would only be one side of it
+    for (const m of take(await ctx.db.query("threadMembers").withIndex("by_user", (q) => q.eq("instituteId", instituteId).eq("userId", userId)).take(BATCH))) {
+      for (const x of await ctx.db.query("messages").withIndex("by_thread", (q) => q.eq("threadId", m.threadId)).take(500)) await ctx.db.delete("messages", x._id);
+      for (const x of await ctx.db.query("threadMembers").withIndex("by_thread", (q) => q.eq("threadId", m.threadId)).take(4)) await ctx.db.delete("threadMembers", x._id);
+      await ctx.db.delete("threads", m.threadId);
+    }
+    for (const r of take(await ctx.db.query("messageReports").withIndex("by_reporter", (q) => q.eq("instituteId", instituteId).eq("reporterId", userId)).take(BATCH))) await ctx.db.delete("messageReports", r._id);
+    for (const n of take(await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("instituteId", instituteId).eq("userId", userId)).take(BATCH))) await ctx.db.delete("notifications", n._id);
+    for (const f of take(await ctx.db.query("officeFiles").withIndex("by_institute_owner", (q) => q.eq("instituteId", instituteId).eq("ownerId", userId)).take(BATCH))) await ctx.db.delete("officeFiles", f._id);
     for (const r of take(await ctx.db.query("attendance").withIndex("by_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", userId)).take(BATCH))) await ctx.db.delete("attendance", r._id);
     for (const r of take(await ctx.db.query("enrollments").withIndex("by_institute_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", userId)).take(BATCH))) await ctx.db.delete("enrollments", r._id);
     for (const r of take(await ctx.db.query("reportLinks").withIndex("by_student", (q) => q.eq("instituteId", instituteId).eq("studentUserId", userId)).take(BATCH))) await ctx.db.delete("reportLinks", r._id);
