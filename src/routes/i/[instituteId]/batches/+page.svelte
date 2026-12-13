@@ -5,9 +5,10 @@
   import { api } from "#convex/_generated/api.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
   import Pill from "#lib/ui/Pill.svelte";
-  import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import { hasRole, useInstitute, useLabels } from "#lib/gurukul/institute.svelte.js";
 
   const inst = useInstitute();
+  const labels = useLabels();
   const client = useConvexClient();
   let showArchived = $state(false);
   const batches = useQuery(api.batches.queries.list, () =>
@@ -16,8 +17,8 @@
   const canCreate = $derived(hasRole(inst.data, "owner", "admin"));
 
   let name = $state("");
-  let exam = $state("JEE Main");
-  let subjects = $state("Physics, Chemistry, Mathematics");
+  let exam = $state("");
+  let subjects = $state("");
   let error = $state("");
 
   const create = async (e: SubmitEvent) => {
@@ -27,7 +28,7 @@
       const batchId = await client.mutation(api.batches.mutations.create, {
         instituteId: inst.id,
         name,
-        exam,
+        exam: exam || undefined,
         subjects: subjects.split(","),
       });
       await goto(resolve("/i/[instituteId]/batches/[batchId]", { instituteId: inst.id, batchId }));
@@ -37,10 +38,10 @@
   };
 </script>
 
-<svelte:head><title>Batches | GurukulOS</title></svelte:head>
+<svelte:head><title>{labels.many} | GurukulOS</title></svelte:head>
 
 <section class="batches">
-  <h1>Batches</h1>
+  <h1>{labels.many}</h1>
   {#if canCreate}
     <label><input type="checkbox" bind:checked={showArchived} /> Show archived</label>
   {/if}
@@ -59,19 +60,19 @@
             <a href={resolve("/i/[instituteId]/batches/[batchId]", { instituteId: inst.id, batchId: b._id })}>{b.name}</a>
           {/if}
           {#if b.archived}<Pill>Archived</Pill>{/if}
-          <small>{b.exam}{b.subjects.length ? `: ${b.subjects.join(", ")}` : ""}</small>
+          <small>{[b.exam, b.subjects.join(", ")].filter(Boolean).join(": ")}</small>
         </li>
       {:else}
-        <li>No batches yet.</li>
+        <li>No {labels.many.toLowerCase()} yet.</li>
       {/each}
     </ul>
   {/if}
 
   {#if canCreate}
-    <h2>New batch</h2>
+    <h2>New {labels.one.toLowerCase()}</h2>
     <form onsubmit={create}>
       <label>Name <input bind:value={name} required maxlength="100" placeholder="JEE 2028 Morning" /></label>
-      <label>Exam <input bind:value={exam} required maxlength="50" /></label>
+      <label>Exam or programme (optional) <input bind:value={exam} maxlength="50" /></label>
       <label>Subjects (comma separated) <input bind:value={subjects} /></label>
       {#if error}<p role="alert">{error}</p>{/if}
       <button type="submit">Create</button>

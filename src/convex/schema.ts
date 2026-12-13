@@ -11,6 +11,7 @@ import {
   dataRequestType,
   enrollmentStatus,
   examFocus,
+  instituteKind,
   invoiceStatus,
   locale,
   memberRole,
@@ -67,6 +68,10 @@ const schema = defineSchema({
     currency: v.string(), // ISO 4217
     defaultLocale: locale,
     examFocus,
+    /** Missing on older rows: read as coaching (ADR-0018) */
+    kind: v.optional(instituteKind),
+    classLabel: v.optional(v.string()),
+    classLabelPlural: v.optional(v.string()),
     upiId: v.optional(v.string()),
   }),
 
@@ -110,7 +115,7 @@ const schema = defineSchema({
   batches: defineTable({
     instituteId: v.id("institutes"),
     name: v.string(),
-    exam: v.string(),
+    exam: v.optional(v.string()),
     subjects: v.array(v.string()),
     startDate: v.optional(v.string()), // YYYY-MM-DD
     endDate: v.optional(v.string()),

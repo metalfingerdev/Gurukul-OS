@@ -8,7 +8,7 @@ import { newCode } from "../model/tokens";
 
 const details = {
   name: v.string(),
-  exam: v.string(),
+  exam: v.optional(v.string()),
   subjects: v.array(v.string()),
   startDate: v.optional(v.string()),
   endDate: v.optional(v.string()),
@@ -17,7 +17,7 @@ const details = {
 
 const clean = (args: {
   name: string;
-  exam: string;
+  exam?: string;
   subjects: string[];
   startDate?: string;
   endDate?: string;
@@ -36,7 +36,7 @@ const clean = (args: {
   if (subjects.length > 20) throw new ConvexError("Too many subjects");
   return {
     name: text(args.name, "Name", 100),
-    exam: text(args.exam, "Exam", 50),
+    exam: args.exam?.trim() ? text(args.exam, "Exam", 50) : undefined,
     subjects: subjects.map((s) => text(s, "Subject", 50)),
     startDate: args.startDate || undefined,
     endDate: args.endDate || undefined,

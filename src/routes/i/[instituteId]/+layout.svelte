@@ -43,7 +43,7 @@
         links: [
           { label: "Overview", href: resolve("/i/[instituteId]", p) },
           { label: "Timetable", href: resolve("/i/[instituteId]/sessions", p) },
-          { label: "Batches", href: resolve("/i/[instituteId]/batches", p) },
+          { label: i.labels.many, href: resolve("/i/[instituteId]/batches", p) },
           { label: "Announcements", href: resolve("/i/[instituteId]/announcements", p) },
         ],
       },
@@ -54,10 +54,10 @@
           { label: "Homework", href: resolve("/i/[instituteId]/homework", p) },
           ...(hasRole(i, "student") ? [{ label: "My doubts", href: resolve("/i/[instituteId]/doubts", p) }] : []),
           ...(learner ? [{ label: "Progress", href: resolve("/i/[instituteId]/progress", p) }] : []),
+          ...(staff && i.kind === "coaching" ? [{ label: "Syllabus", href: resolve("/i/[instituteId]/topics", p) }] : []),
           ...(staff
             ? [
                 { label: "Question bank", href: resolve("/i/[instituteId]/questions", p) },
-                { label: "Syllabus", href: resolve("/i/[instituteId]/topics", p) },
               ]
             : []),
         ],

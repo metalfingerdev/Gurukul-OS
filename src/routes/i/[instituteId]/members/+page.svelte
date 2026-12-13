@@ -6,7 +6,7 @@
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { dateTime } from "#lib/gurukul/format.js";
-  import { useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
 
   const inst = useInstitute();
   const client = useConvexClient();
@@ -38,6 +38,10 @@
   };
   const revoke = (membershipId: Id<"memberships">) =>
     run(() => client.mutation(api.members.mutations.revoke, { instituteId: inst.id, membershipId }));
+  const isStaff = (r: string) => r === "admin" || r === "educator" || r === "assistant";
+  const canChange = (r: string) => isStaff(r) && (r !== "admin" ? true : hasRole(inst.data, "owner"));
+  const changeRole = (membershipId: Id<"memberships">, role: "admin" | "educator" | "assistant") =>
+    run(() => client.mutation(api.members.mutations.changeRole, { instituteId: inst.id, membershipId, role }));
   const cancelInvite = (inviteId: Id<"invites">) =>
     run(() => client.mutation(api.invites.mutations.revoke, { instituteId: inst.id, inviteId }));
 </script>
@@ -90,7 +94,21 @@
         {#each members.data ?? [] as m (m._id)}
           <tr>
             <td>{m.name}</td>
-            <td>{m.role}</td>
+            <td>
+              {#if canChange(m.role)}
+                <select
+                  aria-label="Role of {m.name}"
+                  value={m.role}
+                  onchange={(e) => changeRole(m._id, e.currentTarget.value as "admin" | "educator" | "assistant")}
+                >
+                  {#if hasRole(inst.data, "owner")}<option value="admin">admin</option>{/if}
+                  <option value="educator">educator</option>
+                  <option value="assistant">assistant</option>
+                </select>
+              {:else}
+                {m.role}
+              {/if}
+            </td>
             <td><button onclick={() => revoke(m._id)}>Remove</button></td>
           </tr>
         {/each}

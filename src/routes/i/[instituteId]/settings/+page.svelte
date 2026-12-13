@@ -2,6 +2,7 @@
   import { useConvexClient } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import { KINDS, KIND_NAMES, PRESETS, type InstituteKind } from "#convex/model/labels.js";
   import { useInstitute } from "#lib/gurukul/institute.svelte.js";
 
   const inst = useInstitute();
@@ -14,6 +15,9 @@
     defaultLocale: "en" as "en" | "hi",
     examFocus: "jee" as "jee" | "neet" | "boards" | "other",
     upiId: "",
+    kind: "coaching" as InstituteKind,
+    classLabel: "",
+    classLabelPlural: "",
   });
   let loaded = $state(false);
   let message = $state("");
@@ -28,6 +32,9 @@
       defaultLocale: d.defaultLocale,
       examFocus: d.examFocus,
       upiId: d.upiId ?? "",
+      kind: d.kind,
+      classLabel: d.classLabel ?? "",
+      classLabelPlural: d.classLabelPlural ?? "",
     };
     loaded = true;
   });
@@ -36,7 +43,7 @@
     e.preventDefault();
     message = "";
     try {
-      await client.mutation(api.institutes.mutations.updateSettings, { instituteId: inst.id, ...form });
+      await client.mutation(api.institutes.mutations.updateSettings, { instituteId: inst.id, ...form, classLabel: form.classLabel || undefined, classLabelPlural: form.classLabelPlural || undefined });
       message = "Saved";
     } catch (err) {
       message = errorMessage(err);
@@ -51,6 +58,19 @@
   <p>Country: {inst.data?.country} (privacy rules: {inst.data?.compliance.id}, minors are under {inst.data?.compliance.minorAgeThreshold})</p>
   <form onsubmit={save}>
     <label>Name <input bind:value={form.name} required /></label>
+    <label>
+      Kind
+      <select bind:value={form.kind}>
+        {#each KINDS as k (k)}<option value={k}>{KIND_NAMES[k]}</option>{/each}
+      </select>
+    </label>
+    <label>
+      What you call a group of learners (one / many)
+      <span class="pair">
+        <input bind:value={form.classLabel} maxlength="30" placeholder={PRESETS[form.kind].one} aria-label="Singular" />
+        <input bind:value={form.classLabelPlural} maxlength="30" placeholder={PRESETS[form.kind].many} aria-label="Plural" />
+      </span>
+    </label>
     <label>Timezone <input bind:value={form.timezone} required /></label>
     <label>Currency <input bind:value={form.currency} required maxlength="3" /></label>
     <label>
@@ -83,6 +103,10 @@
 
     form {
       @apply flex max-w-md flex-col gap-2;
+
+      :global(.pair) {
+        @apply flex gap-2;
+      }
     }
   }
 </style>

@@ -45,6 +45,14 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-029 | Visual design: student work (tests, homework, doubts, progress) | T-026 | done (2026-12-09, PR #6) |
 | T-030 | Visual design: parent report, fees, printable receipt | T-026 | done (2026-12-09, PR #6) |
 | T-031 | Visual design: landing, home and remaining admin pages | T-026 | done (2026-12-09, PR #6) |
+| T-032 | New palette: the notebook and the marker (ADR-0016) | T-031 | done (2026-12-13, branch `feat/notebook-and-marker`) |
+| T-033 | Office suite: doc, sheet, slides, note, calendar (ADR-0017) | T-032 | done (2026-12-13, branch `feat/office-suite`) |
+| T-034 | Classroom plan A: institute kind and class labels, optional exam, staff role change (ADR-0018) | T-033 | done except CSV import (T-114), offline consent (T-116), institute logo (2026-12-13, branch `feat/general-institutes`) |
+| T-035 | Classroom plan B: class stream and comments | T-034 | ready |
+| T-036 | Classroom plan C: assignments and gradebook | T-035 | ready |
+| T-037 | Classroom plan D: messaging and notifications (needs Q-8 lawyer review before real students) | T-035 | ready |
+| T-038 | Classroom plan E: live class meeting links on sessions | T-034 | ready |
+| T-039 | Classroom plan F: new home, to-do, phone bottom bar, UI kit additions | T-035 | ready |
 
 **T-011 Template in (done).**
 - Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.

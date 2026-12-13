@@ -6,7 +6,7 @@
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
   import Pill from "#lib/ui/Pill.svelte";
-  import { useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import { useInstitute, useLabels } from "#lib/gurukul/institute.svelte.js";
   import BatchContent from "#lib/gurukul/batch/BatchContent.svelte";
   import BatchFees from "#lib/gurukul/batch/BatchFees.svelte";
   import BatchSchedule from "#lib/gurukul/batch/BatchSchedule.svelte";
@@ -14,6 +14,7 @@
   import BatchStudents from "#lib/gurukul/batch/BatchStudents.svelte";
 
   const inst = useInstitute();
+  const labels = useLabels();
   const client = useConvexClient();
   const batchId = $derived(page.params.batchId as Id<"batches">);
   const batch = useQuery(api.batches.queries.get, () => (inst.data ? { batchId } : "skip"));
@@ -23,7 +24,7 @@
   const startEdit = (b: NonNullable<typeof batch.data>) => {
     f = {
       name: b.name,
-      exam: b.exam,
+      exam: b.exam ?? "",
       subjects: b.subjects.join(", "),
       startDate: b.startDate ?? "",
       endDate: b.endDate ?? "",
@@ -37,7 +38,7 @@
       await client.mutation(api.batches.mutations.update, {
         batchId,
         name: f.name,
-        exam: f.exam,
+        exam: f.exam || undefined,
         subjects: f.subjects.split(","),
         startDate: f.startDate || undefined,
         endDate: f.endDate || undefined,
@@ -57,7 +58,7 @@
   };
 </script>
 
-<svelte:head><title>{batch.data?.name ?? "Batch"} | GurukulOS</title></svelte:head>
+<svelte:head><title>{batch.data?.name ?? labels.one} | GurukulOS</title></svelte:head>
 
 <section class="batch">
   {#if batch.isLoading}
@@ -68,7 +69,7 @@
     {@const b = batch.data}
     <h1>{b.name}</h1>
     <p class="facts">
-      {b.exam}{b.subjects.length ? `: ${b.subjects.join(", ")}` : ""}{b.startDate
+      {[b.exam, b.subjects.join(", ")].filter(Boolean).join(": ")}{b.startDate
         ? `. ${b.startDate} to ${b.endDate ?? "no end date"}`
         : ""}
       {#if b.archived}<Pill>Archived, read-only</Pill>{/if}
@@ -89,7 +90,7 @@
       {#if editing}
         <form class="edit" onsubmit={saveEdit}>
           <label>Name <input bind:value={f.name} required maxlength="100" /></label>
-          <label>Exam <input bind:value={f.exam} required maxlength="50" /></label>
+          <label>Exam or programme (optional) <input bind:value={f.exam} maxlength="50" /></label>
           <label>Subjects (comma separated) <input bind:value={f.subjects} /></label>
           <label>Start date <input type="date" bind:value={f.startDate} /></label>
           <label>End date <input type="date" bind:value={f.endDate} /></label>

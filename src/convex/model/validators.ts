@@ -29,6 +29,13 @@ export const examFocus = v.union(
   v.literal("other"),
 );
 
+export const instituteKind = v.union(
+  v.literal("coaching"),
+  v.literal("school"),
+  v.literal("college"),
+  v.literal("organization"),
+);
+
 export const locale = v.union(v.literal("en"), v.literal("hi"));
 export type Locale = Infer<typeof locale>;
 

@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation } from "../_generated/server";
 import { requireAdult, requireMember, requireUser, text } from "../model/access";
 import { audit } from "../model/audit";
-import { examFocus, locale } from "../model/validators";
+import { examFocus, instituteKind, locale } from "../model/validators";
 
 const checkTimezone = (timezone: string) => {
   try {
@@ -11,6 +11,11 @@ const checkTimezone = (timezone: string) => {
     throw new ConvexError("Unknown timezone");
   }
   return timezone;
+};
+
+const checkLabel = (value: string | undefined, field: string) => {
+  const label = value?.trim();
+  return label ? text(label, field, 30) : undefined;
 };
 
 const checkCode = (value: string, field: string, length: number) => {
@@ -28,6 +33,9 @@ export const create = mutation({
     currency: v.string(),
     defaultLocale: locale,
     examFocus,
+    kind: v.optional(instituteKind),
+    classLabel: v.optional(v.string()),
+    classLabelPlural: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
@@ -41,6 +49,9 @@ export const create = mutation({
       currency: checkCode(args.currency, "Currency", 3),
       defaultLocale: args.defaultLocale,
       examFocus: args.examFocus,
+      kind: args.kind,
+      classLabel: checkLabel(args.classLabel, "Class name"),
+      classLabelPlural: checkLabel(args.classLabelPlural, "Class name (plural)"),
     });
     await ctx.db.insert("memberships", {
       instituteId,
@@ -71,6 +82,9 @@ export const updateSettings = mutation({
     currency: v.string(),
     defaultLocale: locale,
     examFocus,
+    kind: v.optional(instituteKind),
+    classLabel: v.optional(v.string()),
+    classLabelPlural: v.optional(v.string()),
     upiId: v.optional(v.string()),
   },
   handler: async (ctx, { instituteId, ...args }) => {
@@ -85,6 +99,9 @@ export const updateSettings = mutation({
       currency: checkCode(args.currency, "Currency", 3),
       defaultLocale: args.defaultLocale,
       examFocus: args.examFocus,
+      kind: args.kind,
+      classLabel: checkLabel(args.classLabel, "Class name"),
+      classLabelPlural: checkLabel(args.classLabelPlural, "Class name (plural)"),
       upiId,
     });
     await audit(ctx, {

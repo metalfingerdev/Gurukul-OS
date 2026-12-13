@@ -78,3 +78,5 @@ Airtel was blocking the textbee OTP text; reworded it as in dukaan.
 New users could not find the date of birth field (the link looked like plain text). They are now sent to the form; classless links and buttons are styled.
 
 Owner asked for a bold new identity on every page. Built ADR-0015 ("the blackboard and the register", supersedes ADR-0014): new palette, Anek Latin headings, brand mark, grouped role-based institute menu, plain-HTML house styles, and a redesign of all GurukulOS pages including test taking, attendance, receipt and parent report. PR #6.
+
+2026-12-13: Owner asked for a platform like Google Classroom for any school or organization. Built the notebook-and-marker palette (ADR-0016), the Office suite (ADR-0017) and Phase A of the classroom plan: institute kind and class labels, optional exam, staff role changes (ADR-0018). Branches `feat/notebook-and-marker`, `feat/office-suite`, `feat/general-institutes` (stacked), not merged or deployed.
