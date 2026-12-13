@@ -93,6 +93,17 @@
     return list;
   });
 
+  // The four places people go most, as a bar at the bottom of a phone screen
+  const quick = $derived.by(() => {
+    if (!i) return [];
+    const p = { instituteId };
+    return [
+      { label: "Home", href: resolve("/i/[instituteId]", p), badge: 0 },
+      { label: i.labels.many, href: resolve("/i/[instituteId]/batches", p), badge: 0 },
+      { label: "Messages", href: resolve("/i/[instituteId]/messages", p), badge: 0 },
+      { label: "Alerts", href: resolve("/i/[instituteId]/notifications", p), badge: notes.data?.unread ?? 0 },
+    ];
+  });
   const overview = $derived(resolve("/i/[instituteId]", { instituteId }));
   const isCurrent = (href: string) =>
     href === overview ? page.url.pathname === href : page.url.pathname.startsWith(href);
@@ -140,6 +151,13 @@
     <div class="page">
       {@render children()}
     </div>
+    <nav class="tabbar" aria-label="Quick links">
+      {#each quick as link (link.href)}
+        <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
+          {link.label}{#if link.badge}<span class="badge">{link.badge}</span>{/if}
+        </a>
+      {/each}
+    </nav>
   {/if}
 </div>
 
@@ -148,6 +166,24 @@
 
   div.institute {
     @apply flex min-w-0 flex-1 flex-col lg:grid lg:grid-cols-[16rem_minmax(0,1fr)];
+
+    /* Phone only: four quick links pinned to the bottom edge */
+    nav.tabbar {
+      @apply fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border-muted bg-foreground lg:hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+
+      a {
+        @apply relative flex min-h-14 items-center justify-center gap-1 px-1 text-sm font-medium text-text-muted;
+
+        &[aria-current="page"] {
+          @apply font-semibold text-primary;
+          box-shadow: inset 0 3px 0 var(--color-secondary);
+        }
+        span.badge {
+          @apply rounded-full bg-danger px-1.5 text-xs text-chalk;
+        }
+      }
+    }
 
     div.state {
       @apply flex flex-col items-start gap-3 p-4 sm:p-6;
@@ -215,6 +251,7 @@
     }
 
     div.page {
+      @apply max-lg:pb-20;
       @apply mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 px-4 pt-5 pb-16 sm:px-6 sm:pt-7 lg:px-10 lg:pt-9;
 
       /* keep wide form controls and tables inside a 360px screen */

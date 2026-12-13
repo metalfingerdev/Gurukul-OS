@@ -52,7 +52,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-036 | Classroom plan C: assignments and gradebook (ADR-0020) | T-035 | done (2026-12-13, branch `feat/assignments-gradebook`); tests and homework columns, file uploads still to do |
 | T-037 | Classroom plan D: messaging and notifications (ADR-0021; needs Q-8 lawyer review before real students) | T-035 | done (2026-12-13, branch `feat/messaging`); email/push, export and erasure of messages still to do |
 | T-038 | Classroom plan E: live class meeting links on sessions (ADR-0022) | T-034 | done (2026-12-13, branch `feat/live-class`) |
-| T-039 | Classroom plan F: new home, to-do, phone bottom bar, UI kit additions | T-035 | ready |
+| T-039 | Classroom plan F: class cards and to-do on the overview, phone bottom bar, Avatar, EmptyState, Skeleton, Tabs | T-035 | done (2026-12-13, branch `feat/classroom-ui`); not looked at in a browser yet |
 
 **T-011 Template in (done).**
 - Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.

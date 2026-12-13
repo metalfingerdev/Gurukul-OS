@@ -5,6 +5,8 @@
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { clock, day } from "#lib/gurukul/format.js";
   import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import ClassCards from "#lib/gurukul/ClassCards.svelte";
+  import TodoPanel from "#lib/gurukul/TodoPanel.svelte";
   import Notice from "#lib/ui/Notice.svelte";
   import Pill from "#lib/ui/Pill.svelte";
 
@@ -45,6 +47,9 @@
     <h1>{day(Date.now(), tz)}</h1>
     <p>Your next two days at {inst.data?.name}.</p>
   </header>
+
+  {#if isStudent}<TodoPanel />{/if}
+  <ClassCards />
 
   {#if waiting.length}
     <Notice tone="warn" role="alert">
